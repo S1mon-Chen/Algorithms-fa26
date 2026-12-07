@@ -1,0 +1,209 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,microtype}
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+
+\newcommand{\studentname}{Xilang Chen}
+\newcommand{\studentid}{524031910668}
+\newcommand{\exercise}[2]{\section*{Exercise #1\quad #2}}
+\newcommand{\prob}[1]{\textsc{#1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.4em}
+\raggedbottom
+\hypersetup{pdftitle={SE3308 Algorithm Design I - Assignment 6},
+            pdfauthor={\studentname}}
+\begin{document}
+\begin{center}
+{\LARGE SE3308 Algorithm Design I --- Assignment 6\par}
+\vspace{0.25em}
+{\large Exercises 8.3, 8.9, 8.14, 8.15, 8.19, and 8.21\par}
+\vspace{0.25em}
+\studentname\quad\studentid
+\end{center}
+
+In the first five exercises, NP-completeness refers to deciding whether
+the requested objects exist. The reductions also show how to recover
+solutions to the source instances.
+
+\exercise{8.3}{Stingy SAT}
+\textbf{Certificate.} Given one truth value per variable, evaluate every
+clause and count the variables set to true. Accept if every clause is
+satisfied and the count is at most $k$. Both checks take polynomial time.
+
+\textbf{Reduction from CNF-SAT.} Given a CNF formula $F$ with $n$
+distinct variables, output $(F,n)$. Every assignment sets at most $n$
+variables to true, so the satisfying assignments of $F$ are exactly the
+solutions of $(F,n)$. The construction takes polynomial time, proving
+that \prob{Stingy SAT} is NP-complete.
+
+\exercise{8.9}{Hitting Set}
+\textbf{Certificate.} A list of distinct elements in
+$H\subseteq\bigcup_i S_i$ suffices. Check $|H|\le b$, mark the listed
+elements, and check that every $S_i$ contains a marked element.
+These checks are polynomial in the input length.
+
+\textbf{Reduction from Vertex Cover.} Given $(G=(V,E),b)$,
+form one set $S_e=\{u,v\}$ for each edge $e=\{u,v\}$ and keep the
+budget $b$. A vertex cover hits each $S_e$ because it contains an
+endpoint of $e$. Isolated vertices can be dropped from the cover.
+Conversely, any hitting set for these pairs contains an endpoint of
+every edge and is itself a vertex cover of the same size. Writing the
+pairs takes $O(|V|+|E|)$ time. Thus \prob{Hitting Set} is NP-complete
+even when every input set has two elements.
+
+\exercise{8.14}{A clique and an independent set}
+\textbf{Certificate.} Check that each of the two vertex sets has size $k$,
+every pair in the first is adjacent, and every pair in the second is
+nonadjacent. This takes polynomial time.
+
+\textbf{Reduction from Clique.} Here and in the next two
+reductions, a clique of size at least $k$ yields one of size exactly
+$k$ by taking any $k$ of its vertices. We may take $3\le k\le |V|$.
+The omitted thresholds are decidable by inspecting the vertex and
+edge counts, so they can be mapped to a triangle or three isolated
+vertices at threshold~$3$ according to the answer.
+
+Add $k$ isolated vertices to $G$. They supply the required independent
+set, so any $k$-clique of $G$ gives a solution in the enlarged graph.
+Conversely, each member of a $k$-clique has a neighbor in that clique.
+All its vertices must therefore belong to $G$, and the returned clique
+solves the original instance. Adding $k$ vertices takes polynomial
+time, which proves NP-completeness.
+
+\newpage
+\exercise{8.15}{Maximum Common Subgraph}
+Deleting vertices leaves the induced graph on the surviving set.
+The two surviving graphs must be isomorphic, and each must have at
+least $b$ vertices.
+
+\textbf{Certificate.} Give the sets of survivors $U_i\subseteq V_i$
+and a bijection $\phi:U_1\to U_2$. Verify the bijection,
+$|U_1|=|U_2|\ge b$, and, for every pair of distinct $u,v\in U_1$, check
+\[
+  \{u,v\}\in E_1
+  \quad\Longleftrightarrow\quad
+  \{\phi(u),\phi(v)\}\in E_2 .
+\]
+These checks take polynomial time. The requested deletion sets are
+$V_1\setminus U_1$ and $V_2\setminus U_2$.
+
+\textbf{Reduction from Clique.} Given $(G,k)$, output
+$(G,K_k,b=k)$, where $K_k$ is the complete graph on $k$ vertices.
+If $C$ is a $k$-clique of $G$, keep $C$ on the left and all of $K_k$
+on the right. Conversely, the right side must retain all $k$ vertices
+to meet the threshold. The left survivors must therefore induce a copy
+of $K_k$, so they give a $k$-clique in $G$. The construction writes
+$\binom{k}{2}$ edges for $K_k$ and is polynomial. This proves
+NP-completeness.
+
+\exercise{8.19}{Kite}
+\textbf{Certificate.} List $2g$ distinct vertices as a head
+$c_1,\ldots,c_g$ and an ordered tail $t_1,\ldots,t_g$. Check all
+edges among the $c_i$, the edge $\{c_1,t_1\}$, and the edges
+$\{t_i,t_{i+1}\}$ for $1\le i<g$. These edges form the requested
+subgraph. Extra edges of the host graph can be omitted. The verifier
+uses $O(g^2)$ adjacency checks.
+
+\textbf{Reduction from Clique.} Given $(G,k)$ with
+$3\le k\le |V|$, set $g=k$. For every $v\in V$, attach a path
+$v,p_{v,1},\ldots,p_{v,k}$ with $k$ new vertices private to $v$.
+These paths add $k|V|$ vertices and $k|V|$ edges, a polynomial
+construction.
+
+\begin{center}
+\begin{tikzpicture}[
+  dot/.style={circle,draw,fill=white,minimum size=5.7mm,inner sep=1pt,
+              font=\small},
+  unused/.style={draw=black!50,fill=white,circle,minimum size=3.4mm,
+                 inner sep=0pt}]
+  \node[dot] (a) at (0,0) {$a$};
+  \node[dot] (b) at (-1.2,.61) {$b$};
+  \node[dot] (c) at (-1.2,-.61) {$c$};
+  \draw[thick] (a)--(b)--(c)--(a);
+  \foreach \root/\height in {b/.61,c/-.61}{
+    \foreach \i in {1,2,3}{
+      \node[unused] (\root\i) at ({-1.2-1.05*\i},\height) {};
+    }
+    \draw[black!50] (\root)--(\root1)--(\root2)--(\root3);
+  }
+  \foreach \i in {1,2,3}{
+    \node[dot] (p\i) at ({1.43*\i},0) {$p_{a,\i}$};
+  }
+  \draw[thick] (a)--(p1)--(p2)--(p3);
+\end{tikzpicture}
+
+{\small For $G=K_3$ and $k=3$, the triangle and the tail at $a$ form a six-vertex kite.}
+\end{center}
+
+If $G$ has a $k$-clique, choose any vertex $v$ in it. The clique and
+the $k$ vertices on its attached path form a kite on exactly $2k$
+vertices. Conversely, every new edge is a bridge and belongs to no
+cycle. In a clique of size $k\ge3$, each vertex lies on a triangle.
+The head of any returned kite must therefore lie entirely in $G$,
+where it gives the required $k$-clique. Given just the edges of the
+returned kite, its head is exactly the set of vertices on triangles
+in that subgraph. Hence \prob{Kite} is NP-complete.
+
+\newpage
+\exercise{8.21}{Sequencing by hybridization}
+Let $M$ consist of $m$ occurrences $w_1,\ldots,w_m$ of length-$k$
+strings, where $k\ge1$. Write $p(w)$ and $s(w)$ for the prefix and
+suffix of length $k-1$, and $\ell(w)$ for the last symbol of $w$.
+An empty multiset is realized by any string of length $k-1$. Assume
+$m\ge1$ below.
+
+\textbf{Spelling a string from an order.} Suppose $i_1,\ldots,i_m$ is
+a permutation of the indices and $s(w_{i_j})=p(w_{i_{j+1}})$ for
+each $j<m$. Form the string
+\[
+   x=w_{i_1}\,\ell(w_{i_2})\cdots\ell(w_{i_m}).
+\]
+The first window is $w_{i_1}$. Each appended symbol creates one new
+window, and the overlap makes it exactly the next listed word.
+The length is $k+m-1$, so these are all $m$ windows and
+$\Gamma(x)=M$, including multiplicities. Conversely, reading the
+windows of any reconstruction from left to right gives such an order
+by assigning each window a distinct matching input occurrence.
+
+\subsection*{(a) Reduction to a directed Rudrata path}
+Create a vertex $i$ for each occurrence $w_i$. For distinct $i,j$, add
+the arc $i\to j$ exactly when $s(w_i)=p(w_j)$. A directed Rudrata
+(Hamiltonian) path visits every occurrence once, and its arcs give
+the overlaps required to spell $x$. Conversely, the order of windows
+in any reconstruction visits every vertex once along these arcs, so it
+is a Rudrata path. Testing all ordered pairs takes $O(m^2 k)$ time.
+
+\subsection*{(b) Reduction to a directed Euler path}
+Use each distinct string among the prefixes and suffixes as a vertex.
+For each occurrence $w_i$, insert a separate directed edge
+\[
+   p(w_i)\ \xrightarrow{\ w_i\ }\ s(w_i).
+\]
+Keep loops and parallel edges. In an Euler trail, consecutive edges
+share an endpoint, giving exactly the required overlap. Using every
+edge once gives an order of all $m$ occurrences and hence a reconstruction.
+Conversely, the windows of any reconstruction trace a walk that uses
+each occurrence edge once, so they give an Euler trail.
+
+For example, take two copies of $\mathtt{ab}$ and one of $\mathtt{ba}$.
+The two copies give parallel edges, distinguished by subscripts along
+the trail
+\[
+   \mathtt a \xrightarrow{\mathtt{ab}_1} \mathtt b
+             \xrightarrow{\mathtt{ba}}   \mathtt a
+             \xrightarrow{\mathtt{ab}_2} \mathtt b .
+\]
+Reading the starting vertex and the last symbol of each edge gives
+$\mathtt{abab}$. For $k=1$ the only vertex is the empty string, and
+the labels on its loops still supply the symbols.
+
+The multigraph has $m$ edges and at most $2m$ vertices. For a fixed
+alphabet, a trie assigns vertex identifiers to all endpoints in
+$O(mk)$ time. Degree and connectivity checks followed by Hierholzer's
+algorithm find a trail or report failure in $O(m)$ time. Including
+spelling the string, reconstruction takes $O(mk)$ time.
+
+\end{document}
